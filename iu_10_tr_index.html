@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Шлях до Соборності — Інтерактивний тренажер НМТ (1917–1921 рр.)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-canvas: #f5efe2;
+    --bg-paper: #fcf9f2;
+    --bg-paper-alt: #f0e8d5;
+    --ink-primary: #1b2432;
+    --ink-secondary: #4a5568;
+    --ink-muted: #718096;
+    --navy: #14365d;
+    --navy-dark: #0c223b;
+    --gold: #c89d3c;
+    --gold-light: #e9cf8b;
+    --wax-red: #9e2a2b;
+    --success-bg: #e6f4ea;
+    --success-border: #2e7d32;
+    --success-text: #1b5e20;
+    --error-bg: #fdecea;
+    --error-border: #c62828;
+    --error-text: #8e1515;
+    --border-subtle: #d8ccb4;
+    --shadow-card: 0 10px 28px rgba(20, 54, 93, 0.08);
+    --shadow-soft: 0 4px 12px rgba(20, 54, 93, 0.05);
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(200, 157, 60, 0.12), transparent 36%),
+      radial-gradient(circle at 88% 85%, rgba(20, 54, 93, 0.09), transparent 40%),
+      var(--bg-canvas);
+    color: var(--ink-primary);
+    line-height: 1.58;
+    min-height: 100vh;
+    padding-bottom: 48px;
+  }
+
+  .app-shell {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 20px 18px;
+  }
+
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--navy-dark);
+    color: #fff;
+    padding: 14px 20px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    border-bottom: 3px solid var(--gold);
+    margin-bottom: 20px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .seal-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--wax-red), #6b1617);
+    border: 2px solid var(--gold-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: #fff6dc;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+  }
+
+  .brand-sub {
+    font-size: 0.78rem;
+    color: var(--gold-light);
+    opacity: 0.95;
+  }
+
+  .hud-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hud-pill {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(233, 207, 139, 0.35);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hud-pill.timer-warn {
+    background: rgba(158, 42, 43, 0.85);
+    border-color: #ffb4b4;
+    animation: pulseWarn 1s infinite;
+  }
+
+  @keyframes pulseWarn {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+
+  .icon-btn {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .icon-btn:hover {
+    background: rgba(200, 157, 60, 0.28);
+    border-color: var(--gold-light);
+  }
+
+  .progress-wrap {
+    background: var(--bg-paper);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 8px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .progress-track {
+    height: 10px;
+    background: var(--bg-paper-alt);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--navy), #2563eb, var(--gold));
+    width: 0%;
+    transition: width 0.35s ease;
+  }
+
+  .stage-dots {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .stage-chip {
+    font-size: 0.76rem;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-paper-alt);
+    color: var(--ink-secondary);
+    border: 1px solid var(--border-subtle);
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .stage-chip.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+
+  .card {
+    background: var(--bg-paper);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 26px;
+    box-shadow: var(--shadow-card);
+    position: relative;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 820px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  h1.display-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.9rem, 3.6vw, 2.65rem);
+    color: var(--navy-dark);
+    line-height: 1.12;
+    margin-bottom: 12px;
+  }
+
+  .lead-text {
+    color: var(--ink-secondary);
+    font-size: 0.98rem;
+    margin-bottom: 18px;
+  }
+
+  .mode-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 560px) {
+    .mode-selector {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .mode-card {
+    border: 2px solid var(--border-subtle);
+    background: #fff;
+    border-radius: var(--radius-md);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+  }
+
+  .mode-card:hover {
+    border-color: var(--navy);
+  }
+
+  .mode-card.selected {
+    border-color: var(--navy);
+    background: #eef4fb;
+    box-shadow: 0 0 0 3px rgba(20, 54, 93, 0.12);
+  }
+
+  .mode-card-title {
+    font-weight: 700;
+    color: var(--navy-dark);
+    font-size: 0.95rem;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mode-card-desc {
+    font-size: 0.82rem;
+    color: var(--ink-secondary);
+  }
+
+  .info-panel {
+    background: var(--bg-paper-alt);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 18px;
+  }
+
+  .info-panel h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    color: var(--navy-dark);
+    margin-bottom: 10px;
+  }
+
+  .stat-list {
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    font-size: 0.88rem;
+  }
+
+  .stat-list li {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--border-subtle);
+  }
+
+  .stat-list li:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--navy), var(--navy-dark));
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 12px 22px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(20, 54, 93, 0.22);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(20, 54, 93, 0.3);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    background: #fff;
+    color: var(--navy-dark);
+    border: 1.5px solid var(--navy);
+    border-radius: var(--radius-md);
+    padding: 10px 18px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--bg-paper-alt);
+  }
+
+  .btn-secondary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .q-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .q-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .badge {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .badge-stage {
+    background: #e3ecf7;
+    color: var(--navy-dark);
+  }
+
+  .badge-type {
+    background: #f7ebd0;
+    color: #7c5810;
+    border: 1px solid #e2c275;
+  }
+
+  .badge-pts {
+    background: var(--navy);
+    color: #fff;
+  }
+
+  .q-prompt {
+    font-size: 1.12rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+    margin-bottom: 16px;
+  }
+
+  .doc-box {
+    background: #fffdf7;
+    border: 1px solid #d7c59c;
+    border-left: 5px solid var(--gold);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: inset 0 0 24px rgba(200, 157, 60, 0.06);
+  }
+
+  .doc-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #8a6419;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .doc-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.22rem;
+    font-style: italic;
+    color: #1f2937;
+    line-height: 1.5;
+  }
+
+  .doc-meta {
+    margin-top: 8px;
+    font-size: 0.82rem;
+    color: var(--ink-secondary);
+    text-align: right;
+  }
+
+  .map-layout {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 18px;
+    align-items: start;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 780px) {
+    .map-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .map-frame {
+    background: #e8f0f8;
+    border: 2px solid var(--navy);
+    border-radius: var(--radius-md);
+    padding: 10px;
+    position: relative;
+  }
+
+  .map-caption {
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+    margin-top: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .map-node {
+    cursor: pointer;
+    transition: transform 0.18s ease;
+  }
+
+  .map-node circle {
+    transition: all 0.2s ease;
+  }
+
+  .map-node:hover circle {
+    r: 10;
+  }
+
+  .options-grid {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    background: #fff;
+    border: 1.5px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 13px 16px;
+    font-size: 0.95rem;
+    color: var(--ink-primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.16s ease;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--navy);
+    background: #f4f8fd;
+  }
+
+  .option-btn.selected {
+    border-color: var(--navy);
+    background: #e6effa;
+    font-weight: 600;
+  }
+
+  .option-btn.correct {
+    border-color: var(--success-border);
+    background: var(--success-bg);
+    color: var(--success-text);
+    font-weight: 600;
+  }
+
+  .option-btn.incorrect {
+    border-color: var(--error-border);
+    background: var(--error-bg);
+    color: var(--error-text);
+  }
+
+  .opt-key {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--bg-paper-alt);
+    border: 1px solid var(--border-subtle);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.84rem;
+    flex-shrink: 0;
+  }
+
+  .match-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+    margin-bottom: 14px;
+  }
+
+  .match-row {
+    background: #fff;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .match-row td {
+    padding: 12px 14px;
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+  }
+
+  .match-row td:first-child {
+    border-left: 1px solid var(--border-subtle);
+    border-top-left-radius: var(--radius-sm);
+    border-bottom-left-radius: var(--radius-sm);
+    font-weight: 600;
+    width: 52%;
+  }
+
+  .match-row td:last-child {
+    border-right: 1px solid var(--border-subtle);
+    border-top-right-radius: var(--radius-sm);
+    border-bottom-right-radius: var(--radius-sm);
+    width: 48%;
+  }
+
+  .match-select {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid #b8ab92;
+    background: var(--bg-paper);
+    font-size: 0.9rem;
+    color: var(--ink-primary);
+    font-weight: 500;
+  }
+
+  .match-select.correct-sel {
+    border-color: var(--success-border);
+    background: var(--success-bg);
+    color: var(--success-text);
+  }
+
+  .match-select.wrong-sel {
+    border-color: var(--error-border);
+    background: var(--error-bg);
+    color: var(--error-text);
+  }
+
+  .legend-box {
+    background: var(--bg-paper-alt);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 0.86rem;
+    margin-bottom: 16px;
+  }
+
+  .chrono-list {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .chrono-item {
+    background: #fff;
+    border: 1.5px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .chrono-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .chrono-pos {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .chrono-controls {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .move-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-paper);
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--navy-dark);
+  }
+
+  .move-btn:hover:not(:disabled) {
+    background: var(--navy);
+    color: #fff;
+  }
+
+  .move-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .feedback-box {
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    margin-top: 14px;
+    margin-bottom: 18px;
+    border-left: 5px solid;
+  }
+
+  .feedback-box.good {
+    background: var(--success-bg);
+    border-color: var(--success-border);
+    color: var(--success-text);
+  }
+
+  .feedback-box.partial {
+    background: #fff8e6;
+    border-color: #d97706;
+    color: #78350f;
+  }
+
+  .feedback-box.bad {
+    background: var(--error-bg);
+    border-color: var(--error-border);
+    color: var(--error-text);
+  }
+
+  .feedback-title {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 6px;
+  }
+
+  .feedback-body {
+    font-size: 0.92rem;
+    color: var(--ink-primary);
+  }
+
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .summary-banner {
+    text-align: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #eef4fb, #fdf7e7);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    margin-bottom: 22px;
+  }
+
+  .score-big {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--navy-dark);
+    line-height: 1.05;
+  }
+
+  .review-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .review-item {
+    background: #fff;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.9rem;
+  }
+
+  .pts-pill {
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .pts-full {
+    background: var(--success-bg);
+    color: var(--success-text);
+  }
+
+  .pts-part {
+    background: #fff8e6;
+    color: #92400e;
+  }
+
+  .pts-zero {
+    background: var(--error-bg);
+    color: var(--error-text);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="brand">
+      <div class="seal-badge">УНР</div>
+      <div>
+        <div class="brand-title">Шлях до Соборності</div>
+        <div class="brand-sub">Інтерактивний тренажер з історії України (1917–1921 рр.) • Формат НМТ</div>
+      </div>
+    </div>
+    <div class="hud-controls">
+      <div class="hud-pill" id="hudScore">Бали: 0 / 42</div>
+      <div class="hud-pill" id="hudTimer" style="display:none;">⏱ 30:00</div>
+      <button class="icon-btn" id="btnSound" type="button" title="Звукові сигнали">🔊 Звук: Увімк</button>
+      <button class="icon-btn" id="btnHome" type="button" title="На головну">🏠 Меню</button>
+    </div>
+  </header>
+
+  <div class="progress-wrap" id="progressWrap" style="display:none;">
+    <div class="progress-meta">
+      <span id="progressLabel">Завдання 1 з 22</span>
+      <span id="stageLabel">Етап I. Від автономії до Української Держави</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="stage-dots" id="stageDots"></div>
+  </div>
+
+  <main class="card" id="mainCard"></main>
+</div>
+
+<script>
+const STAGES = [
+  { id: 1, title: "Етап I. Від автономії до Української Держави (1917–1918)" },
+  { id: 2, title: "Етап II. Директорія УНР та боротьба за Соборність (1918–1919)" },
+  { id: 3, title: "Етап III. Міжнародне становище та воєнний злам (1919–1920)" },
+  { id: 4, title: "Етап IV. Фінал змагань, культура та узагальнення (1917–1921)" }
+];
+
+const MAP_LOCATIONS = [
+  { id: "kyiv", name: "Київ", x: 385, y: 155, note: "Центр УЦР, Української Держави та Директорії УНР" },
+  { id: "kharkiv", name: "Харків", x: 555, y: 150, note: "Грудень 1917 р. — проголошення радянської влади в Україні" },
+  { id: "lviv", name: "Львів", x: 145, y: 185, note: "1 листопада 1918 р. — «Листопадовий чин» та утворення ЗУНР" },
+  { id: "fastiv", name: "Фастів", x: 355, y: 182, note: "1 грудня 1918 р. — підписання Передвступного договору про злуку УНР і ЗУНР" },
+  { id: "kamianets", name: "Кам'янець-Подільський", x: 245, y: 245, note: "Тимчасова столиця УНР у 1919 р." },
+  { id: "odesa", name: "Одеса", x: 375, y: 315, note: "Висадка військ Антанти наприкінці 1918 р." },
+  { id: "triangle", name: "Район Любар–Чортория–Миропіль", x: 295, y: 192, note: "Грудень 1919 р. — «Трикутник смерті» Армії УНР" },
+  { id: "kholodnyi_yar", name: "Холодний Яр", x: 420, y: 222, note: "Осередок повстанського руху на Черкащині" },
+  { id: "bazar", name: "Базар", x: 332, y: 142, note: "Листопад 1921 р. — трагічний фінал Другого зимового походу" }
+];
+
+const QUESTIONS = [
+  {
+    id: 1,
+    stage: 1,
+    type: "single",
+    points: 1,
+    mapFocus: "kyiv",
+    prompt: "Яким документом Українська Центральна Рада проголосила автономію України у складі Росії, зберігши зв'язок із нею до Всеросійських установчих зборів?",
+    doc: {
+      title: "Із законодавчого акта Української Центральної Ради (червень 1917 р.)",
+      quote: "«Однині самі будемо творити наше життя. Не одкладаючи виборів до Всеросійських установчих зборів, ми, Українська Центральна Рада, ввійдемо в переговори з Тимчасовим правительством щодо упорядкування життя нашої землі...»",
+      meta: "Київ, 10 (23) червня 1917 р."
+    },
+    options: [
+      "Першим Універсалом УЦР",
+      "Другим Універсалом УЦР",
+      "Третім Універсалом УЦР",
+      "Четвертим Універсалом УЦР"
+    ],
+    answer: 0,
+    explain: "Перший Універсал (10 (23) червня 1917 р.) проголосив автономію України і закликав до самоврядного творення нового життя."
+  },
+  {
+    id: 2,
+    stage: 1,
+    type: "single",
+    points: 1,
+    mapFocus: "kyiv",
+    prompt: "Яке рішення ухвалила Українська Центральна Рада у Третьому Універсалі (7 (20) листопада 1917 р.)?",
+    options: [
+      "Проголосила створення Української Народної Республіки у федеративному зв'язку з Росією",
+      "Проголосила повну державну самостійність і незалежність УНР",
+      "Ліквідувала земельну власність поміщиків із виплатою компенсації",
+      "Передала владу Всеукраїнському з'їзду Рад у Харкові"
+    ],
+    answer: 0,
+    explain: "Третій Універсал проголосив УНР (без відокремлення від Росії, з перспективою федерації), скасував право власності на землі поміщиків та запровадив 8-годинний робочий день."
+  },
+  {
+    id: 3,
+    stage: 1,
+    type: "map",
+    points: 1,
+    targetNodeId: "kharkiv",
+    prompt: "Позначте на карті місто, де в грудні 1917 р. більшовики скликали альтернативний з'їзд Рад і проголосили утворення радянської влади в Україні.",
+    options: [
+      "Харків",
+      "Полтава",
+      "Катеринослав",
+      "Чернігів"
+    ],
+    answer: 0,
+    explain: "У грудні 1917 р. у Харкові відбувся Перший Всеукраїнський з'їзд Рад, який проголосив УСРР і протиставив її Українській Центральній Раді в Києві."
+  },
+  {
+    id: 4,
+    stage: 1,
+    type: "single",
+    points: 1,
+    mapFocus: "kyiv",
+    prompt: "Яке значення мав Берестейський мирний договір (9 лютого 1918 р.) між УНР та державами Четверного союзу?",
+    options: [
+      "УНР уперше вийшла на міжнародну арену як самостійна держава і здобула військову допомогу проти більшовиків",
+      "УНР приєднала до своєї території Східну Галичину та Закарпаття в повному складі",
+      "Німеччина та Австро-Угорщина визнали владу Раднаркому над усією Україною",
+      "УНР зобов'язалася вступити у війну проти Польщі на боці Антанти"
+    ],
+    answer: 0,
+    explain: "Берестейський мир приніс УНР міжнародне визнання та військову підтримку Центральних держав, але водночас призвів до фактичної залежності від них і продовольчих реквізицій."
+  },
+  {
+    id: 5,
+    stage: 1,
+    type: "single",
+    points: 1,
+    mapFocus: "kyiv",
+    prompt: "Що було характерним для внутрішньої та культурної політики гетьмана Павла Скоропадського (квітень — грудень 1918 р.)?",
+    options: [
+      "Відновлення приватної власності на землю, заснування Української академії наук і двох українських університетів",
+      "Повна націоналізація промисловості й заборона приватного підприємництва",
+      "Ліквідація українських шкіл та перехід діловодства виключно на російську мову",
+      "Проголошення курсу на негайне входження до складу Радянської Росії"
+    ],
+    answer: 0,
+    explain: "Гетьманат спирався на консервативно-землевласницькі кола, повернув поміщикам землю, але водночас здійснив значний прорив в освіті й науці (заснування УАН, університетів у Києві та Кам'янці-Подільському)."
+  },
+  {
+    id: 6,
+    stage: 1,
+    type: "multi",
+    points: 3,
+    mapFocus: "kyiv",
+    prompt: "Оберіть ТРИ заходи, здійснені урядом гетьмана Павла Скоропадського у 1918 р. (за кожну правильну відповідь — 1 бал).",
+    options: [
+      "Заснування Української академії наук (УАН)",
+      "Скасування земельного закону Центральної Ради та повернення поміщицького землеволодіння",
+      "Проведення виборів до Всенародних зборів на засадах радянської влади",
+      "Створення Державного українського драматичного театру та Національного архіву",
+      "Введення державної монополії на хліб і ліквідація приватної торгівлі",
+      "Підписання Переяславської угоди про військовий союз із більшовиками",
+      "Запровадження загальної обов'язкової колективізації селянських господарств"
+    ],
+    answer: [0, 1, 3],
+    explain: "Правильні позиції: заснування УАН (листопад 1918 р., перший президент — В. Вернадський), відновлення приватної власності на землю та розбудова культурно-мистецьких і архівних інституцій."
+  },
+  {
+    id: 7,
+    stage: 2,
+    type: "map",
+    points: 1,
+    targetNodeId: "lviv",
+    prompt: "Укажіть на карті місто, де в ніч проти 1 листопада 1918 р. відбувся «Листопадовий чин» — збройне повстання українських січових стрільців, яке поклало початок ЗУНР.",
+    options: [
+      "Львів",
+      "Тернопіль",
+      "Станіслав (Івано-Франківськ)",
+      "Чернівці"
+    ],
+    answer: 0,
+    explain: "У ніч на 1 листопада 1918 р. підрозділи УСС під командуванням Дмитра Вітовського взяли під контроль ключові установи Львова, проголосивши Українську Державу (гогодом — ЗУНР)."
+  },
+  {
+    id: 8,
+    stage: 2,
+    type: "single",
+    points: 1,
+    mapFocus: "fastiv",
+    prompt: "Який документ започаткував об'єднання УНР і ЗУНР у соборну державу напередодні урочистого проголошення Акта злуки в Києві?",
+    options: [
+      "Передвступний договір, підписаний у Фастові 1 грудня 1918 р.",
+      "Ризький мирний договір 1921 р.",
+      "Варшавський договір 1920 р.",
+      "Четвертий Універсал УЦР"
+    ],
+    answer: 0,
+    explain: "1 грудня 1918 р. у Фастові представники Директорії УНР і уряду ЗУНР підписали Передвступний договір про злуку, а 22 січня 1919 р. у Києві було виголошено Універсал про об'єднання."
+  },
+  {
+    id: 9,
+    stage: 2,
+    type: "single",
+    points: 1,
+    mapFocus: "kyiv",
+    prompt: "Яке положення містив Акт злуки УНР і ЗУНР від 22 січня 1919 р. щодо адміністративного устрою об'єднаної держави?",
+    options: [
+      "ЗУНР входила до складу УНР як автономна область із власною територіальною владою до скликання Установчих зборів",
+      "ЗУНР повністю скасовувала власні органи влади й підпорядковувалася безпосередньо губернським комісарам",
+      "Об'єднана держава проголошувалася конфедерацією з трьох незалежних республік",
+      "Акт злуки передбачав передачу Східної Галичини під протекторат Румунії"
+    ],
+    answer: 0,
+    explain: "Згідно з Актом злуки, ЗУНР мала увійти до УНР як Західна Область Української Народної Республіки (ЗО УНР) зі збереженням автономії до рішення Всенародних зборів."
+  },
+  {
+    id: 10,
+    stage: 2,
+    type: "single",
+    points: 1,
+    mapFocus: "odesa",
+    prompt: "Якою була позиція країн Антанти (зокрема Франції та Великої Британії) щодо українських державних утворень наприкінці 1918 — на початку 1919 р.?",
+    options: [
+      "Антанта робила ставку на «єдину і неподільну Росію» та підтримувала білогвардійців, не визнаючи самостійності УНР",
+      "Антанта негайно визнала суверенітет УНР і надала їй важке озброєння проти більшовиків",
+      "Антанта підтримала передачу Наддніпрянщини під управління радянського уряду в Харкові",
+      "Антанта виступила гарантом кордонів ЗУНР у протистоянні з Польщею"
+    ],
+    answer: 0,
+    explain: "Держави Антанти прагнули відновити єдину Росію та орієнтувалися на білогвардійський рух, що ускладнило міжнародне становище Директорії УНР."
+  },
+  {
+    id: 11,
+    stage: 2,
+    type: "match",
+    points: 4,
+    mapFocus: "kyiv",
+    prompt: "Установіть відповідність між державним діячем доби Української революції (1917–1921 рр.) та його роллю / посадою (кожен правильний збіг — 1 бал).",
+    leftItems: [
+      "1. Михайло Грушевський",
+      "2. Павло Скоропадський",
+      "3. Євген Петрушевич",
+      "4. Симон Петлюра"
+    ],
+    rightOptions: [
+      "А. Голова Української Центральної Ради (1917–1918 рр.)",
+      "Б. Гетьман Української Держави (1918 р.)",
+      "В. Президент УНРади та керівник уряду ЗУНР",
+      "Г. Головний отаман військ і голова Директорії УНР",
+      "Д. Голова Раднаркому УСРР у 1920–1922 рр."
+    ],
+    answer: [0, 1, 2, 3],
+    explain: "М. Грушевський очолював УЦР; П. Скоропадський був гетьманом Української Держави; Є. Петрушевич очолював ЗУНР; С. Петлюра керував армією та Директорією УНР."
+  },
+  {
+    id: 12,
+    stage: 2,
+    type: "chrono",
+    points: 3,
+    mapFocus: "kyiv",
+    prompt: "Розташуйте події Української революції в хронологічній послідовності — від найранішої до найпізнішої (3 правильні позиції — 3 бали, 2 — 1 бал).",
+    items: [
+      "Проголошення Української Народної Республіки Третім Універсалом УЦР",
+      "Проголошення Акта злуки УНР і ЗУНР у Києві",
+      "«Листопадовий чин» у Львові та утворення ЗУНР",
+      "Прихід до влади гетьмана Павла Скоропадського"
+    ],
+    answer: [0, 3, 2, 1],
+    explain: "Хронологія: Третій Універсал (листопад 1917 р.) → гетьманський переворот П. Скоропадського (квітень 1918 р.) → «Листопадовий чин» (1 листопада 1918 р.) → Акт злуки (22 січня 1919 р.)."
+  },
+  {
+    id: 13,
+    stage: 3,
+    type: "map",
+    points: 1,
+    targetNodeId: "triangle",
+    prompt: "Позначте на карті район дій Армії УНР у грудні 1919 р., відомий в історії як «Трикутник смерті» через епідемію тифу, брак боєприпасів і бої на кілька фронтів.",
+    options: [
+      "Район Любар–Чортория–Миропіль",
+      "Холодний Яр",
+      "Одеса",
+      "Базар"
+    ],
+    answer: 0,
+    explain: "Наприкінці 1919 р. Армія УНР опинилася затиснутою в «Трикутнику смерті» (Любар — Чортория — Миропіль) між більшовиками, денікінцями та польськими військами."
+  },
+  {
+    id: 14,
+    stage: 3,
+    type: "single",
+    points: 1,
+    mapFocus: "triangle",
+    prompt: "Яким був головний наслідок Першого зимового походу Армії УНР (грудень 1919 — травень 1920 рр.) під командуванням Михайла Омеляновича-Павленка?",
+    options: [
+      "Армія зберегла боєздатність у глибокому тилу ворога, провела понад 2500 км рейду та підтримала антибільшовицький спротив",
+      "Похід завершився капітуляцією всіх частин Армії УНР перед Добровольчою армією А. Денікіна",
+      "У результаті походу було остаточно відновлено контроль УНР над Києвом до 1923 р.",
+      "Війська УНР перейшли на бік Червоної армії та увійшли до її складу"
+    ],
+    answer: 0,
+    explain: "Понад п'ять місяців армія діяла в тилу більшовиків і білогвардійців, зберігши ядро українського війська до весни 1920 р."
+  },
+  {
+    id: 15,
+    stage: 3,
+    type: "single",
+    points: 1,
+    mapFocus: "kyiv",
+    prompt: "Яку головну політичну поступку зробило керівництво УНР за Варшавським договором із Польщею у квітні 1920 р.?",
+    options: [
+      "Визнало перехід Східної Галичини та частини західноукраїнських земель до Польщі в обмін на військову союзницьку допомогу проти більшовиків",
+      "Погодилося на передачу Польщі Лівобережної України та Криму",
+      "Відмовилося від незалежності УНР на користь польської корони",
+      "Передало Польщі права на управління Чорноморським флотом"
+    ],
+    answer: 0,
+    explain: "Варшавський договір (квітень 1920 р.) передбачав спільний похід проти більшовиків і взяття Києва, але ціною визнання польських претензій на Східну Галичину, що викликало гостру критику в ЗУНР."
+  },
+  {
+    id: 16,
+    stage: 3,
+    type: "single",
+    points: 1,
+    mapFocus: "kyiv",
+    prompt: "Якою була політика «воєнного комунізму», запроваджена більшовицьким режимом в Україні у 1919–1920 рр.?",
+    options: [
+      "Продовольча розкладка (вилучення надлишків зерна у селян), заборона вільної торгівлі та тотальна централізація господарства",
+      "Заохочення приватного фермерства, вільний ринок зерна та зниження податків для одноосібників",
+      "Передача великих заводів у концесію іноземним акціонерним товариствам",
+      "Повна ліквідація продовольчих загонів та свобода кооперативної торгівлі"
+    ],
+    answer: 0,
+    explain: "«Воєнний комунізм» спирався на продрозкладку, згортання ринку й примусову трудову повинність, що викликало масове селянське повстанство в Україні."
+  },
+  {
+    id: 17,
+    stage: 3,
+    type: "match",
+    points: 4,
+    mapFocus: "kyiv",
+    prompt: "Установіть відповідність між мирним договором / міжнародним актом та його ключовим змістом чи наслідком (кожен правильний збіг — 1 бал).",
+    leftItems: [
+      "1. Берестейський мирний договір (лютий 1918 р.)",
+      "2. Варшавський договір (квітень 1920 р.)",
+      "3. Ризький мирний договір (березень 1921 р.)",
+      "4. Тріанонський мирний договір (червень 1920 р.)"
+    ],
+    rightOptions: [
+      "А. Перше міжнародне визнання УНР як самостійної держави державами Четверного союзу",
+      "Б. Воєнно-політичний союз УНР і Польщі проти більшовиків із визнанням за Польщею Східної Галичини",
+      "В. Поділ українських земель між РСФРР/УСРР і Польщею без участі представників уряду УНР",
+      "Г. Остаточне міжнародно-правове закріплення входження Закарпаття до складу Чехословаччини після виходу Угорщини з війни",
+      "Д. Визнання радянською Росією незалежності Фінляндії та країн Балтії"
+    ],
+    answer: [0, 1, 2, 3],
+    explain: "Берестейський мир відкрив УНР міжнародну дипломатію; Варшавський договір оформив союз УНР і Польщі 1920 р.; Ризький мир поділив землі між РСФРР/УСРР і Польщею; Тріанонський договір закріпив кордони Угорщини та входження Закарпаття до Чехословаччини (поряд із попереднім Сен-Жерменським договором з Австрією у вересні 1919 р., який також регулював статус краю)."
+  },
+  {
+    id: 18,
+    stage: 4,
+    type: "map",
+    points: 1,
+    targetNodeId: "kholodnyi_yar",
+    prompt: "Позначте на карті історичний лісовий масив на Черкащині, який став одним із найстійкіших центрів українського повстанського руху під гаслом «Воля України або смерть!».",
+    options: [
+      "Холодний Яр",
+      "Кам'янець-Подільський",
+      "Харків",
+      "Львів"
+    ],
+    answer: 0,
+    explain: "Холодний Яр (Чигиринщина) у 1919–1922 рр. був осередком тривалого збройного спротиву більшовицькому режиму та місцевою Холодноярською республікою."
+  },
+  {
+    id: 19,
+    stage: 4,
+    type: "map",
+    points: 1,
+    targetNodeId: "bazar",
+    prompt: "Укажіть на карті місцевість (нині Житомирська область), де у листопаді 1921 р. після бою під Малими Миньками відбувся масовий розстріл полонених учасників Другого зимового походу Армії УНР.",
+    options: [
+      "Базар",
+      "Фастів",
+      "Одеса",
+      "Холодний Яр"
+    ],
+    answer: 0,
+    explain: "Під Базаром у листопаді 1921 р. загинули або були розстріляні 359 вояків і старшин Армії УНР — цей епізод став трагічним символом завершення збройної боротьби УНР."
+  },
+  {
+    id: 20,
+    stage: 4,
+    type: "single",
+    points: 1,
+    mapFocus: "kyiv",
+    prompt: "Яке явище в українській літературі та мистецтві 1917–1921 рр. уособлювали Павло Тичина («Сонячні кларнети»), Микола Хвильовий, Георгій Нарбут і Лесь Курбас?",
+    options: [
+      "Національно-культурне відродження, пошук модерних європейських форм і створення українських державних мистецьких інституцій",
+      "Повний занепад книговидання й заборону українського театру",
+      "Обов'язкове підпорядкування всієї творчості канонам соціалістичного реалізму 1930-х років",
+      "Відмову від української мови на користь латини та німецької"
+    ],
+    answer: 0,
+    explain: "Попри війни й руїну, доба Української революції дала потужний культурний сплеск: з'явилися модерністичні шедеври, українська графіка (Г. Нарбут), театр «Березіль» (Л. Курбас) та наукові центри."
+  },
+  {
+    id: 21,
+    stage: 4,
+    type: "multi",
+    points: 3,
+    mapFocus: "kyiv",
+    prompt: "Оберіть ТРИ ключові причини поразки Української революції та втрати державності у 1917–1921 рр. (за кожну правильну відповідь — 1 бал).",
+    options: [
+      "Збройна агресія значно сильніших сусідніх держав і боротьба одночасно на кілька фронтів",
+      "Непослідовність та ідейно-політичні розбіжності в українському таборі, брак єдиного командування",
+      "Несприятлива міжнародна кон'юнктура та небажання провідних держав Антанти визнати незалежну Україну",
+      "Відсутність будь-яких спроб сформувати українські збройні сили чи дипломатичні представництва",
+      "Повна підтримка українського селянства більшовицькою продрозкладкою з перших днів 1917 р.",
+      "Завершення Першої світової війни та розпад Російської й Австро-Угорської імперій у 1914 році",
+      "Добровільне об'єднання всіх українських земель під владою Румунії у 1918 році"
+    ],
+    answer: [0, 1, 2],
+    explain: "Історики виділяють поєднання зовнішніх чинників (тиск більшовиків, білогвардійців, Польщі, позиція Антанти) та внутрішніх чинників (розбіжності в поглядах, соціально-економічні труднощі, брак стабільного державного апарату)."
+  },
+  {
+    id: 22,
+    stage: 4,
+    type: "match",
+    points: 4,
+    mapFocus: "kyiv",
+    prompt: "Установіть відповідність між поняттям / історичним явищем 1917–1921 рр. та його визначенням (кожен правильний збіг — 1 бал).",
+    leftItems: [
+      "1. Соборність",
+      "2. Отаманщина",
+      "3. Інтервенція",
+      "4. Універсал"
+    ],
+    rightOptions: [
+      "А. Прагнення та практичне об'єднання всіх українських земель в єдиній соборній державі",
+      "Б. Непідпорядкованість окремих збройних загонів і польових командирів єдиному центру та дисципліні",
+      "В. Військове втручання іноземних держав у справи іншої країни",
+      "Г. Урочистий державний акт-грамота найвищого органу влади (зокрема УЦР)",
+      "Д. Форма землевпорядкування, за якої селяни отримували землю у довічну оренду від держави"
+    ],
+    answer: [0, 1, 2, 3],
+    explain: "Соборність — єдність усіх українських земель; отаманщина — розпорошеність і некерованість збройних формувань; інтервенція — іноземне військове втручання; універсал — урочистий державно-правовий акт."
+  }
+];
+
+const TOTAL_MAX_SCORE = QUESTIONS.reduce((sum, q) => sum + q.points, 0);
+
+const state = {
+  screen: "home",
+  mode: "practice",
+  currentIndex: 0,
+  soundEnabled: true,
+  timeLeftSec: 30 * 60,
+  timerId: null,
+  answers: {},
+  submitted: {},
+  earnedPoints: {}
+};
+
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function playTone(type) {
+  if (!state.soundEnabled || !AudioCtx) return;
+  if (!audioCtx) audioCtx = new AudioCtx();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  if (type === "ok") {
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(523.25, now);
+    osc.frequency.setValueAtTime(659.25, now + 0.09);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    osc.start(now);
+    osc.stop(now + 0.28);
+  } else if (type === "bad") {
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.setValueAtTime(174.61, now + 0.11);
+    gain.gain.setValueAtTime(0.09, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+    osc.start(now);
+    osc.stop(now + 0.26);
+  } else {
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(440, now);
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  }
+}
+
+function getTotalEarned() {
+  return Object.values(state.earnedPoints).reduce((a, b) => a + b, 0);
+}
+
+function calcNmt200(earned) {
+  if (earned <= 0) return 100;
+  const ratio = earned / TOTAL_MAX_SCORE;
+  return Math.min(200, Math.round(100 + ratio * 100));
+}
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function startTimer() {
+  stopTimer();
+  if (state.mode !== "exam") return;
+  state.timerId = setInterval(() => {
+    state.timeLeftSec -= 1;
+    updateHud();
+    if (state.timeLeftSec <= 0) {
+      state.timeLeftSec = 0;
+      stopTimer();
+      finishGame();
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  if (state.timerId) {
+    clearInterval(state.timerId);
+    state.timerId = null;
+  }
+}
+
+function updateHud() {
+  const earned = getTotalEarned();
+  document.getElementById("hudScore").textContent = `Бали: ${earned} / ${TOTAL_MAX_SCORE}`;
+  const timerEl = document.getElementById("hudTimer");
+  if (state.screen === "quiz" && state.mode === "exam") {
+    timerEl.style.display = "flex";
+    timerEl.textContent = `⏱ ${formatTime(state.timeLeftSec)}`;
+    timerEl.classList.toggle("timer-warn", state.timeLeftSec <= 180);
+  } else {
+    timerEl.style.display = "none";
+    timerEl.classList.remove("timer-warn");
+  }
+}
+
+function updateProgress() {
+  const wrap = document.getElementById("progressWrap");
+  if (state.screen !== "quiz") {
+    wrap.style.display = "none";
+    return;
+  }
+  wrap.style.display = "block";
+  const q = QUESTIONS[state.currentIndex];
+  const stageObj = STAGES.find(s => s.id === q.stage);
+  document.getElementById("progressLabel").textContent = `Завдання ${state.currentIndex + 1} з ${QUESTIONS.length}`;
+  document.getElementById("stageLabel").textContent = stageObj.title;
+  const pct = ((state.currentIndex + 1) / QUESTIONS.length) * 100;
+  document.getElementById("progressFill").style.width = `${pct}%`;
+
+  const dotsHtml = STAGES.map(s => {
+    const active = s.id === q.stage ? "active" : "";
+    return `<div class="stage-chip ${active}">Етап ${s.id}</div>`;
+  }).join("");
+  document.getElementById("stageDots").innerHTML = dotsHtml;
+}
+
+function renderMapSvg(highlightedId, clickableIds, onPickNode) {
+  const nodesSvg = MAP_LOCATIONS.map(loc => {
+    const isHighlighted = loc.id === highlightedId;
+    const isClickable = clickableIds.includes(loc.id);
+    const fill = isHighlighted ? "#9e2a2b" : (isClickable ? "#14365d" : "#64748b");
+    const r = isHighlighted ? 9 : (isClickable ? 7.5 : 5.5);
+    const cursorStyle = isClickable ? "cursor:pointer;" : "cursor:default;";
+    return `
+      <g class="map-node" data-node="${loc.id}" style="${cursorStyle}">
+        ${isHighlighted ? `<circle cx="${loc.x}" cy="${loc.y}" r="15" fill="rgba(158,42,43,0.22)" stroke="#9e2a2b" stroke-width="1.5" />` : ""}
+        <circle cx="${loc.x}" cy="${loc.y}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="2" />
+        <text x="${loc.x + 11}" y="${loc.y + 4}" font-size="11.5" font-weight="${isHighlighted || isClickable ? "700" : "500"}" fill="#0c223b" stroke="#f8fafc" stroke-width="3" paint-order="stroke">${loc.name}</text>
+      </g>
+    `;
+  }).join("");
+
+  const svgHtml = `
+    <div class="map-frame">
+      <svg viewBox="0 0 680 390" width="100%" role="img" aria-label="Оперативна карта України 1917-1921 років">
+        <rect x="0" y="0" width="680" height="390" fill="#dbeafe" rx="8" />
+        <path d="M95,75 L235,58 L385,72 L530,66 L615,125 L595,215 L525,275 L465,335 L335,342 L225,295 L135,255 L82,175 Z" fill="#fef9ec" stroke="#14365d" stroke-width="2.2" />
+        <path d="M355,68 Q340,140 378,205 T335,342" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-dasharray="6,3" />
+        <path d="M210,185 Q285,220 355,255" fill="none" stroke="#60a5fa" stroke-width="1.8" />
+        <path d="M495,295 Q560,290 625,315" fill="none" stroke="#3b82f6" stroke-width="2" />
+        <text x="515" y="345" font-size="12" font-style="italic" fill="#1e40af">Чорне море</text>
+        <text x="115" y="98" font-size="11" font-weight="600" fill="#475569">СХІДНА ГАЛИЧИНА</text>
+        <text x="112" y="232" font-size="11" font-weight="600" fill="#475569">ПОДІЛЛЯ / ЗАКАРПАТТЯ</text>
+        <text x="435" y="112" font-size="11" font-weight="600" fill="#475569">СЛОБОЖАНЩИНА</text>
+        ${nodesSvg}
+      </svg>
+      <div class="map-caption">
+        <span>Схематична історична карта (1917–1921 рр.)</span>
+        <span>${clickableIds.length ? "Натисніть на точку на карті або оберіть варіант" : "Підсвічено район події"}</span>
+      </div>
+    </div>
+  `;
+
+  setTimeout(() => {
+    if (!onPickNode) return;
+    document.querySelectorAll(".map-node").forEach(el => {
+      const nid = el.getAttribute("data-node");
+      if (clickableIds.includes(nid)) {
+        el.addEventListener("click", () => onPickNode(nid));
+      }
+    });
+  }, 0);
+
+  return svgHtml;
+}
+
+function renderHome() {
+  state.screen = "home";
+  stopTimer();
+  updateHud();
+  updateProgress();
+
+  const card = document.getElementById("mainCard");
+  card.innerHTML = `
+    <div class="hero-grid">
+      <div>
+        <h1 class="display-title">Шлях до Соборності: Розгортання визвольних змагань (1917–1921 рр.)</h1>
+        <p class="lead-text">
+          Інтерактивний тренажер у форматі НМТ з історії України. Працюйте з текстами Універсалів, інтерактивною картою, хронологією, відповідностями та завданнями з множинним вибором.
+        </p>
+
+        <div class="mode-selector">
+          <div class="mode-card ${state.mode === "practice" ? "selected" : ""}" data-mode="practice">
+            <div class="mode-card-title">
+              <span>Навчальний режим</span>
+              <span>📖</span>
+            </div>
+            <div class="mode-card-desc">Без обмеження часу, з миттєвими поясненнями після кожного завдання.</div>
+          </div>
+          <div class="mode-card ${state.mode === "exam" ? "selected" : ""}" data-mode="exam">
+            <div class="mode-card-title">
+              <span>Симуляція НМТ (30 хв)</span>
+              <span>⏱</span>
+            </div>
+            <div class="mode-card-desc">Зворотний відлік часу та підсумкове переведення балів у шкалу 100–200.</div>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="btnStart" type="button">
+          ▶ Розпочати тренування
+        </button>
+      </div>
+
+      <div class="info-panel">
+        <h3>Параметри тренажера</h3>
+        <ul class="stat-list">
+          <li><span>Кількість завдань:</span><strong>22 (4 тематичні етапи)</strong></li>
+          <li><span>Максимальний тестовий бал:</span><strong>${TOTAL_MAX_SCORE} балів</strong></li>
+          <li><span>Шкала оцінювання:</span><strong>100–200 балів НМТ</strong></li>
+          <li><span>Типи завдань:</span><strong>Тести, карта, пари, хронологія, 3 із 7</strong></li>
+        </ul>
+      </div>
+    </div>
+  `;
+
+  document.querySelectorAll(".mode-card").forEach(el => {
+    el.addEventListener("click", () => {
+      state.mode = el.getAttribute("data-mode");
+      playTone("click");
+      renderHome();
+    });
+  });
+
+  document.getElementById("btnStart").addEventListener("click", () => {
+    state.screen = "quiz";
+    state.currentIndex = 0;
+    state.answers = {};
+    state.submitted = {};
+    state.earnedPoints = {};
+    state.timeLeftSec = 30 * 60;
+    playTone("click");
+    startTimer();
+    renderQuestion();
+  });
+}
+
+function getTypeLabel(type) {
+  switch (type) {
+    case "single": return "Одиночний вибір";
+    case "map": return "Робота з картою";
+    case "multi": return "Множинний вибір (3 із 7)";
+    case "match": return "Установлення відповідності";
+    case "chrono": return "Хронологічна послідовність";
+    default: return "Завдання";
+  }
+}
+
+function ensureInitialAnswer(q) {
+  if (state.answers[q.id] !== undefined) return;
+  if (q.type === "multi") state.answers[q.id] = [];
+  else if (q.type === "match") state.answers[q.id] = q.leftItems.map(() => "");
+  else if (q.type === "chrono") state.answers[q.id] = q.items.map((_, i) => i);
+  else state.answers[q.id] = null;
+}
+
+function evaluateQuestion(q, ans) {
+  if (q.type === "single") {
+    return ans === q.answer ? q.points : 0;
+  }
+  if (q.type === "map") {
+    return ans === q.answer ? q.points : 0;
+  }
+  if (q.type === "multi") {
+    const picked = Array.isArray(ans) ? ans : [];
+    let pts = 0;
+    picked.forEach(idx => {
+      if (q.answer.includes(idx)) pts += 1;
+    });
+    return Math.min(q.points, pts);
+  }
+  if (q.type === "match") {
+    const arr = Array.isArray(ans) ? ans : [];
+    let pts = 0;
+    q.answer.forEach((correctRightIdx, rowIdx) => {
+      if (Number(arr[rowIdx]) === correctRightIdx && arr[rowIdx] !== "") pts += 1;
+    });
+    return pts;
+  }
+  if (q.type === "chrono") {
+    const order = Array.isArray(ans) ? ans : [];
+    let exactMatches = 0;
+    q.answer.forEach((expectedItemIdx, pos) => {
+      if (order[pos] === expectedItemIdx) exactMatches += 1;
+    });
+    if (exactMatches === q.answer.length) return 3;
+    if (exactMatches >= 2) return 1;
+    return 0;
+  }
+  return 0;
+}
+
+function isAnswerReady(q, ans) {
+  if (q.type === "single" || q.type === "map") return ans !== null && ans !== undefined;
+  if (q.type === "multi") return Array.isArray(ans) && ans.length === 3;
+  if (q.type === "match") return Array.isArray(ans) && ans.every(v => v !== "" && v !== null && v !== undefined);
+  if (q.type === "chrono") return Array.isArray(ans) && ans.length === q.items.length;
+  return false;
+}
+
+function renderQuestion() {
+  state.screen = "quiz";
+  updateHud();
+  updateProgress();
+
+  const q = QUESTIONS[state.currentIndex];
+  ensureInitialAnswer(q);
+  const ans = state.answers[q.id];
+  const isSubmitted = Boolean(state.submitted[q.id]);
+  const earned = state.earnedPoints[q.id] || 0;
+
+  let bodyHtml = "";
+
+  if (q.doc) {
+    bodyHtml += `
+      <div class="doc-box">
+        <div class="doc-label">📜 Архівне джерело — ${q.doc.title}</div>
+        <div class="doc-quote">${q.doc.quote}</div>
+        <div class="doc-meta">${q.doc.meta}</div>
+      </div>
+    `;
+  }
+
+  if (q.type === "single") {
+    const keys = ["А", "Б", "В", "Г"];
+    bodyHtml += `<div class="options-grid">`;
+    q.options.forEach((opt, idx) => {
+      let cls = "option-btn";
+      if (isSubmitted) {
+        if (idx === q.answer) cls += " correct";
+        else if (idx === ans) cls += " incorrect";
+      } else if (ans === idx) {
+        cls += " selected";
+      }
+      bodyHtml += `
+        <button class="${cls}" type="button" data-opt="${idx}" ${isSubmitted ? "disabled" : ""}>
+          <span class="opt-key">${keys[idx]}</span>
+          <span>${opt}</span>
+        </button>
+      `;
+    });
+    bodyHtml += `</div>`;
+  } else if (q.type === "map") {
+    const keys = ["А", "Б", "В", "Г"];
+    const clickableIds = MAP_LOCATIONS.filter(m => q.options.includes(m.name)).map(m => m.id);
+    const highlightedId = isSubmitted
+      ? q.targetNodeId
+      : (ans !== null ? MAP_LOCATIONS.find(m => m.name === q.options[ans])?.id : null);
+
+    const mapHtml = renderMapSvg(highlightedId, clickableIds, (nodeId) => {
+      if (isSubmitted) return;
+      const nodeObj = MAP_LOCATIONS.find(m => m.id === nodeId);
+      const optIdx = q.options.findIndex(name => name === nodeObj?.name);
+      if (optIdx !== -1) {
+        state.answers[q.id] = optIdx;
+        playTone("click");
+        renderQuestion();
+      }
+    });
+
+    const optsHtml = q.options.map((opt, idx) => {
+      let cls = "option-btn";
+      if (isSubmitted) {
+        if (idx === q.answer) cls += " correct";
+        else if (idx === ans) cls += " incorrect";
+      } else if (ans === idx) {
+        cls += " selected";
+      }
+      return `
+        <button class="${cls}" type="button" data-opt="${idx}" ${isSubmitted ? "disabled" : ""}>
+          <span class="opt-key">${keys[idx]}</span>
+          <span>${opt}</span>
+        </button>
+      `;
+    }).join("");
+
+    bodyHtml += `
+      <div class="map-layout">
+        ${mapHtml}
+        <div class="options-grid" style="margin-bottom:0;">${optsHtml}</div>
+      </div>
+    `;
+  } else if (q.type === "multi") {
+    const picked = Array.isArray(ans) ? ans : [];
+    bodyHtml += `
+      <div class="legend-box">
+        Обрано варіантів: <strong>${picked.length} з 3</strong>. Позначте рівно три правильні твердження.
+      </div>
+      <div class="options-grid">
+    `;
+    q.options.forEach((opt, idx) => {
+      const isPicked = picked.includes(idx);
+      const isRight = q.answer.includes(idx);
+      let cls = "option-btn";
+      if (isSubmitted) {
+        if (isRight) cls += " correct";
+        else if (isPicked) cls += " incorrect";
+      } else if (isPicked) {
+        cls += " selected";
+      }
+      bodyHtml += `
+        <button class="${cls}" type="button" data-multi="${idx}" ${isSubmitted ? "disabled" : ""}>
+          <span class="opt-key">${isPicked ? "✓" : idx + 1}</span>
+          <span>${opt}</span>
+        </button>
+      `;
+    });
+    bodyHtml += `</div>`;
+  } else if (q.type === "match") {
+    bodyHtml += `<table class="match-table"><tbody>`;
+    q.leftItems.forEach((leftText, rowIdx) => {
+      const val = ans[rowIdx];
+      let selCls = "match-select";
+      if (isSubmitted) {
+        selCls += (Number(val) === q.answer[rowIdx]) ? " correct-sel" : " wrong-sel";
+      }
+      const optsHtml = `<option value="">— Оберіть відповідність —</option>` + q.rightOptions.map((rText, rIdx) => {
+        const selectedAttr = String(val) === String(rIdx) ? "selected" : "";
+        return `<option value="${rIdx}" ${selectedAttr}>${rText}</option>`;
+      }).join("");
+
+      bodyHtml += `
+        <tr class="match-row">
+          <td>${leftText}</td>
+          <td>
+            <select class="${selCls}" data-row="${rowIdx}" ${isSubmitted ? "disabled" : ""}>
+              ${optsHtml}
+            </select>
+          </td>
+        </tr>
+      `;
+    });
+    bodyHtml += `</tbody></table>`;
+  } else if (q.type === "chrono") {
+    const order = Array.isArray(ans) ? ans : q.items.map((_, i) => i);
+    bodyHtml += `
+      <div class="legend-box">
+        Переміщуйте події кнопками <strong>↑</strong> та <strong>↓</strong> так, щоб зверху була найраніша подія, а внизу — найпізніша.
+      </div>
+      <div class="chrono-list">
+    `;
+    order.forEach((itemIdx, pos) => {
+      const isRightPos = isSubmitted && q.answer[pos] === itemIdx;
+      const borderStyle = isSubmitted
+        ? (isRightPos ? "border-color: var(--success-border); background: var(--success-bg);" : "border-color: var(--error-border); background: var(--error-bg);")
+        : "";
+      bodyHtml += `
+        <div class="chrono-item" style="${borderStyle}">
+          <div class="chrono-left">
+            <span class="chrono-pos">${pos + 1}</span>
+            <span>${q.items[itemIdx]}</span>
+          </div>
+          <div class="chrono-controls">
+            <button class="move-btn" type="button" data-move="${pos}" data-dir="-1" ${pos === 0 || isSubmitted ? "disabled" : ""} title="Вгору">↑</button>
+            <button class="move-btn" type="button" data-move="${pos}" data-dir="1" ${pos === order.length - 1 || isSubmitted ? "disabled" : ""} title="Вниз">↓</button>
+          </div>
+        </div>
+      `;
+    });
+    bodyHtml += `</div>`;
+  }
+
+  let feedbackHtml = "";
+  if (isSubmitted) {
+    let fbClass = "bad";
+    let fbTitle = `Результат: ${earned} з ${q.points} балів`;
+    if (earned === q.points) {
+      fbClass = "good";
+      fbTitle = `✓ Правильно! Отримано ${earned} з ${q.points} балів`;
+    } else if (earned > 0) {
+      fbClass = "partial";
+      fbTitle = `◐ Частково правильно: отримано ${earned} з ${q.points} балів`;
+    }
+    feedbackHtml = `
+      <div class="feedback-box ${fbClass}">
+        <div class="feedback-title">${fbTitle}</div>
+        <div class="feedback-body">${q.explain}</div>
+      </div>
+    `;
+  }
+
+  const canCheck = isAnswerReady(q, ans);
+  const isLast = state.currentIndex === QUESTIONS.length - 1;
+
+  const card = document.getElementById("mainCard");
+  card.innerHTML = `
+    <div class="q-header">
+      <div class="q-tags">
+        <span class="badge badge-stage">Етап ${q.stage}</span>
+        <span class="badge badge-type">${getTypeLabel(q.type)}</span>
+      </div>
+      <span class="badge badge-pts">Макс. балів: ${q.points}</span>
+    </div>
+
+    <div class="q-prompt">${q.prompt}</div>
+
+    ${bodyHtml}
+    ${feedbackHtml}
+
+    <div class="action-row">
+      <button class="btn-secondary" id="btnPrev" type="button" ${state.currentIndex === 0 ? "disabled" : ""}>
+        ← Назад
+      </button>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        ${!isSubmitted
+          ? `<button class="btn-primary" id="btnCheck" type="button" ${canCheck ? "" : "disabled"}>Перевірити відповідь</button>`
+          : `<button class="btn-primary" id="btnNext" type="button">${isLast ? "Завершити та переглянути підсумок →" : "Наступне завдання →"}</button>`
+        }
+      </div>
+    </div>
+  `;
+
+  document.querySelectorAll("[data-opt]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.answers[q.id] = Number(btn.getAttribute("data-opt"));
+      playTone("click");
+      renderQuestion();
+    });
+  });
+
+  document.querySelectorAll("[data-multi]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.getAttribute("data-multi"));
+      const cur = [...(state.answers[q.id] || [])];
+      const pos = cur.indexOf(idx);
+      if (pos !== -1) {
+        cur.splice(pos, 1);
+      } else if (cur.length < 3) {
+        cur.push(idx);
+      }
+      state.answers[q.id] = cur;
+      playTone("click");
+      renderQuestion();
+    });
+  });
+
+  document.querySelectorAll(".match-select").forEach(sel => {
+    sel.addEventListener("change", () => {
+      const rowIdx = Number(sel.getAttribute("data-row"));
+      const arr = [...state.answers[q.id]];
+      arr[rowIdx] = sel.value === "" ? "" : Number(sel.value);
+      state.answers[q.id] = arr;
+      playTone("click");
+      renderQuestion();
+    });
+  });
+
+  document.querySelectorAll("[data-move]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const pos = Number(btn.getAttribute("data-move"));
+      const dir = Number(btn.getAttribute("data-dir"));
+      const target = pos + dir;
+      const arr = [...state.answers[q.id]];
+      if (target < 0 || target >= arr.length) return;
+      [arr[pos], arr[target]] = [arr[target], arr[pos]];
+      state.answers[q.id] = arr;
+      playTone("click");
+      renderQuestion();
+    });
+  });
+
+  const btnPrev = document.getElementById("btnPrev");
+  if (btnPrev) {
+    btnPrev.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        renderQuestion();
+      }
+    });
+  }
+
+  const btnCheck = document.getElementById("btnCheck");
+  if (btnCheck) {
+    btnCheck.addEventListener("click", () => {
+      const pts = evaluateQuestion(q, state.answers[q.id]);
+      state.earnedPoints[q.id] = pts;
+      state.submitted[q.id] = true;
+      if (pts === q.points) playTone("ok");
+      else playTone("bad");
+      renderQuestion();
+    });
+  }
+
+  const btnNext = document.getElementById("btnNext");
+  if (btnNext) {
+    btnNext.addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex += 1;
+        renderQuestion();
+      } else {
+        finishGame();
+      }
+    });
+  }
+}
+
+function finishGame() {
+  stopTimer();
+  state.screen = "summary";
+  updateHud();
+  updateProgress();
+
+  QUESTIONS.forEach(q => {
+    if (!state.submitted[q.id] && state.answers[q.id] !== undefined) {
+      state.earnedPoints[q.id] = evaluateQuestion(q, state.answers[q.id]);
+      state.submitted[q.id] = true;
+    }
+  });
+
+  const earned = getTotalEarned();
+  const nmtScore = calcNmt200(earned);
+  updateHud();
+
+  const reviewHtml = QUESTIONS.map((q, i) => {
+    const pts = state.earnedPoints[q.id] || 0;
+    let pillCls = "pts-zero";
+    if (pts === q.points) pillCls = "pts-full";
+    else if (pts > 0) pillCls = "pts-part";
+    return `
+      <div class="review-item">
+        <div>
+          <strong>№ ${i + 1}.</strong> ${q.prompt}
+        </div>
+        <span class="pts-pill ${pillCls}">${pts} / ${q.points}</span>
+      </div>
+    `;
+  }).join("");
+
+  const card = document.getElementById("mainCard");
+  card.innerHTML = `
+    <div class="summary-banner">
+      <div style="font-size:0.88rem; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:0.05em;">
+        Підсумок тренування
+      </div>
+      <div class="score-big">${earned} / ${TOTAL_MAX_SCORE} балів</div>
+      <div style="font-size:1.15rem; font-weight:700; color:#8a6419; margin-top:6px;">
+        Рейтингова шкала НМТ: ${nmtScore} зі 100–200 балів
+      </div>
+      <p style="color:var(--ink-secondary); margin-top:8px; font-size:0.92rem;">
+        ${nmtScore >= 175 ? "Відмінний результат! Впевнене володіння матеріалом з історії визвольних змагань 1917–1921 рр."
+          : nmtScore >= 145 ? "Хороший рівень підготовки. Зверніть увагу на завдання з хронології, карт та міжнародних договорів."
+          : "Варто ще раз опрацювати ключові дати, Універсали УЦР, Акт злуки та карту подій у навчальному режимі."}
+      </p>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.45rem; color:var(--navy-dark);">
+        Детальна відомість за завданнями
+      </h3>
+      <button class="btn-primary" id="btnRetry" type="button">↻ Пройти ще раз</button>
+    </div>
+
+    <div class="review-list">${reviewHtml}</div>
+  `;
+
+  document.getElementById("btnRetry").addEventListener("click", () => {
+    renderHome();
+  });
+}
+
+document.getElementById("btnSound").addEventListener("click", () => {
+  state.soundEnabled = !state.soundEnabled;
+  document.getElementById("btnSound").textContent = state.soundEnabled ? "🔊 Звук: Увімк" : "🔇 Звук: Вимк";
+  if (state.soundEnabled) playTone("click");
+});
+
+document.getElementById("btnHome").addEventListener("click", () => {
+  renderHome();
+});
+
+renderHome();
+</script>
+</body>
+</html>
